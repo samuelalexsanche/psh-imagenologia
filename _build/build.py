@@ -4,7 +4,7 @@ from pathlib import Path
 from urllib.parse import quote
 from contenido import *
 R = Path(__file__).resolve().parent.parent; N = NEGOCIO; e = html.escape
-V = hashlib.md5(b''.join(p.read_bytes() for p in sorted((R/'assets').rglob('*')) if p.suffix in ('.css', '.js', '.bin'))).hexdigest()[:7]
+V = hashlib.md5(b''.join(p.read_bytes() for p in sorted((R/'assets').rglob('*')) if p.suffix in ('.css', '.js', '.mjs', '.bin'))).hexdigest()[:7]
 DIR = f"{N['calle']}, {N['colonia']}, {N['cp']} {N['ciudad']}, {N['estado']}"
 MAPA = "https://www.google.com/maps/search/?api=1&query=" + quote("PSH Imagen, " + DIR)
 corto = lambda x: x.get('c', x['n'])
@@ -50,7 +50,7 @@ def pagina(ruta, titulo, desc, cuerpo, ld=(), cls='', migas=None, indexar=True):
 <link rel="canonical" href="{url}">
 <meta property="og:type" content="website"><meta property="og:locale" content="es_MX"><meta property="og:site_name" content="{e(N['nombre'])}"><meta property="og:title" content="{e(titulo)}"><meta property="og:description" content="{e(desc)}"><meta property="og:url" content="{url}"><meta property="og:image" content="{URL}assets/img/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#04304F"><link rel="icon" href="@@favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="@@apple-touch-icon.png">
-<link rel="preload" href="@@assets/fonts/quicksand-500-700.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="@@assets/fonts/barlow-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="@@assets/fonts/outfit.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="@@assets/fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="@@assets/css/sitio.css?v={V}">
 <script type="module" src="@@assets/js/app.js?v={V}"></script>
 <script type="application/ld+json">{json.dumps({"@context": "https://schema.org", "@graph": g}, ensure_ascii=False)}</script>
@@ -65,7 +65,7 @@ def pagina(ruta, titulo, desc, cuerpo, ld=(), cls='', migas=None, indexar=True):
 <div><h2>Estudios</h2><ul class="dos">{pies}</ul></div>
 <div><h2>Visítanos</h2><address>{N['calle']}<br>{N['colonia']}, {N['cp']}<br>{N['ciudad']}, {N['estado']}</address><p><a href="{MAPA}" target="_blank" rel="noopener">Cómo llegar</a></p></div>
 <div><h2>Contacto</h2><p><a href="tel:{N['tel_e164']}">{N['tel']}</a><br><a href="{wa('Hola, vi su página y tengo una duda.')}" target="_blank" rel="noopener">WhatsApp {N['wa']}</a><br><a href="mailto:{N['correo']}">{N['correo']}</a></p></div></div>
-<div class="pie-f"><p>La información de este sitio es general y no sustituye la consulta con tu médico. Las imágenes y los modelos 3D son ilustrativos.</p><p><a href="@@aviso-de-privacidad.html">Aviso de privacidad</a></p>
+<div class="pie-f"><p>La información de este sitio es general y no sustituye la consulta con tu médico. Las imágenes y los modelos 3D son ilustrativos. Modelo 3D adaptado de <a href="https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html" target="_blank" rel="noopener">BodyParts3D, © The Database Center for Life Science</a>, licencia <a href="https://creativecommons.org/licenses/by/4.0/deed.es" target="_blank" rel="noopener">CC BY 4.0</a>.</p><p><a href="@@aviso-de-privacidad.html">Aviso de privacidad</a></p>
 <p class="credito">Página creada por <a href="https://matterasystems.com/" target="_blank" rel="noopener">Mattera Systems</a></p></div></footer>
 <div class="barra"><a href="tel:{N['tel_e164']}" data-cta="barra-tel">{ico("tel")}Llamar</a><a class="p" href="{wa('Hola, vi su página y quiero agendar un estudio.')}" target="_blank" rel="noopener" data-cta="barra-wa">{ico("wa")}Agendar</a></div>
 </body></html>'''

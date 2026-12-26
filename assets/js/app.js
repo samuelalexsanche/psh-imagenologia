@@ -30,7 +30,7 @@ async function explora(c) {
   pasos.forEach((x, n) => { x.inert = n > 0; }); bot.forEach((b, n) => b.onclick = () => { ve(n + 1); if (movil()) b.parentElement.scrollTo({ left: b.offsetLeft - 20, behavior: quieto ? 'auto' : 'smooth' }); });
   const { crearCuerpo } = await traer('cuerpo'); api = await crearCuerpo(c, encuadre(V.inicio), { movil: movil(), quieto, base }); if (!api) return;
   api.antes = t => {
-    const dt = Math.min(.05, t - (ult || t)); ult = t; if (k < 1) k = Math.min(1, k + dt / 1.7);
+    const dt = Math.min(.12, t - (ult || t)); ult = t; if (k < 1) k = Math.min(1, k + dt / 1.7);
     const x = encuadre(O[de]), y = encuadre(O[a]), e = api.e, q = sua(k), va = quieto ? -.04 : a === 0 ? -.07 + Math.sin(t * .55) * (movil() ? .13 : .19) : a === 2 ? .06 + Math.sin(t * .6) * .42 : .7;
     for (const w of ['d', 'fy', 'ox', 'ry', 'rx', 'cut', 'dens']) e[w] = mez(x[w] || 0, y[w] || 0, q);
     if (k < 1) { const v = de === 0 ? V.inicio.B : x.A, z = de === 0 ? lim(k * 4) : 1; e.A = v.map((n, m) => mez(x.A[m], n, z)); e.B = y.B || y.A; e.plano = mez(.70, a === 0 || a === 2 ? va : -.64, q); e.anillo = a === 0 || a === 2 ? 1 : lim((1 - k) * 5); e.foco = 9;
@@ -49,7 +49,7 @@ async function modelo(c, modo) {
     api.antes = t => { const r = b(), m = p || [r.width * (movil() ? .5 : .71) + Math.sin(t * .6) * r.width * .05, r.height * (movil() ? .3 : .44) + Math.cos(t * .47) * r.height * .16]; const k = quieto ? 1 : p ? .22 : .05; x += (m[0] - x) * k; y += (m[1] - y) * k; api.e.lente = [x, y, Math.min(r.width, r.height) * (movil() ? .30 : .27)]; };
   } else if (modo === 'tomografia') {
     // el control de cortes mueve el plano del modelo
-    const sc = $('[data-cortes]'), r = $('input', sc), im = $('.corte', sc), o = $('output', sc), nom = i => i < 8 ? 'cabeza' : i < 13 ? 'cuello' : i < 25 ? 'tórax' : i < 32 ? 'abdomen' : i < 41 ? 'cadera' : 'muslos'; let y = 0;
+    const sc = $('[data-cortes]'), r = $('input', sc), im = $('.corte', sc), o = $('output', sc), nom = i => i < 10 ? 'cabeza' : i < 14 ? 'cuello' : i < 26 ? 'tórax' : i < 33 ? 'abdomen' : i < 43 ? 'cadera' : 'muslos'; let y = 0;
     const pon = () => { const i = +r.value; im.style.backgroundPosition = `${(i % 8) / 7 * 100}% ${Math.floor(i / 8) / 5 * 100}%`; o.textContent = nom(i); r.setAttribute('aria-valuetext', nom(i)); y = .555 - i * 1.055 / 47; }; r.oninput = pon; pon();
     let auto = !quieto, dir = 1, u = 0; r.addEventListener('pointerdown', () => { auto = false; }); r.addEventListener('keydown', () => { auto = false; });
     if (auto) { const g = ms => { if (!auto) return; if (ms - u > 130) { u = ms; const q = sc.getBoundingClientRect(); if (q.top < innerHeight && q.bottom > 0) { let n = +r.value + dir; if (n > 40 || n < 2) dir = -dir; r.value = n; pon(); } } requestAnimationFrame(g); }; requestAnimationFrame(g); }
