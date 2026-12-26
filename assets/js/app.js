@@ -21,7 +21,7 @@ const V = {
   inicio: { A: [.95, 0, 0, 0, 0], B: [.60, .5, 1, 1, 0], d: 2.35, fy: .06, ry: -.28, rx: .13, anillo: 1 }, hueso: { A: [.42, 1, 0, 0, 0], d: 2.3, fy: .08, ry: .30 },
   cortes: { A: [.95, .45, 1, 0, .8], d: 3.0, fy: -.02, ry: -.55, rx: .30, cut: 1, anillo: 1 }, vasos: { A: [.5, .22, 1, 1, 0], d: 1.95, fy: .12, ry: .25 },
   tejido: { A: [.55, .12, 0, 0, 1], d: 2.0, fy: .16, ry: -.45 }, densidad: { A: [.35, 1, 0, 0, 0], d: 1.75, fy: -.17, ry: .35, dens: 1 } };
-const encuadre = e => { const m = movil(); if (m && e === V.inicio) return { rayo: 1, ...e, ox: 0, d: 3.25, fy: -.15 }; return { rayo: 1, ...e, ox: m ? 0 : .42, fy: (e.fy || 0) - (m ? .19 * e.d / 2.85 : 0), d: e.d * (m ? 1.16 : Math.max(1, 1.72 * (innerHeight - cab.offsetHeight) / innerWidth)) }; };
+const encuadre = e => { const m = movil() && !(innerHeight <= 500 && innerWidth > innerHeight); if (m && e === V.inicio) return { rayo: 1, ...e, ox: 0, d: 3.25, fy: -.15 }; return { rayo: 1, ...e, ox: m ? 0 : .42, fy: (e.fy || 0) - (m ? .19 * e.d / 2.85 : 0), d: e.d * (m ? 1.16 : Math.max(1, 1.72 * (innerHeight - cab.offsetHeight) / innerWidth)) }; };
 
 /* portada: cada botón pasa el anillo por el cuerpo y deja ver otra capa */
 async function explora(c) {

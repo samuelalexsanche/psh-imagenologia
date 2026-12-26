@@ -1,20 +1,72 @@
 # PS&H Imagenología Laboratorio
 
-> Centro de estudios de imagen y laboratorio clínico en Diagonal Golfo de Cortés 4114, Local 3, Monraz, 44670 Guadalajara, Jalisco. WhatsApp 33 1822 7560, teléfono 33 1814 1094.
+> Centro de estudios de imagen y laboratorio clínico en la colonia Monraz de Guadalajara, Jalisco.
 
-## Páginas
+- Dirección: Diagonal Golfo de Cortés 4114, Local 3, Monraz, 44670 Guadalajara, Jalisco
+- WhatsApp para citas: 33 1822 7560
+- Teléfono: 33 1814 1094
+- Correo: facturaspsh@outlook.com
+- Horario: Lunes a viernes, 7:30 a 20:00; Sábado, 8:00 a 14:00; Domingo, cerrado
+- Precio: se confirma por WhatsApp con la foto de la orden médica
+
+## Estudios
+
+- [Rayos X](https://samuelalexsanche.github.io/psh-imagenologia/estudios/rayos-x.html): Una radiografía usa una dosis pequeña de rayos X para formar una imagen. El hueso los detiene y sale blanco; el aire los deja pasar y sale negro. Por eso suele ser el primer estudio después de un golpe o ante una tos que no se quita.
+- [Tomografía axial multicorte](https://samuelalexsanche.github.io/psh-imagenologia/estudios/tomografia.html): La tomografía es un estudio de rayos X que ve el cuerpo en cortes delgados. El tomógrafo gira alrededor de ti y toma muchos cortes en segundos. La computadora los une y tu médico puede revisar hueso, órganos y vasos sin que se encimen unos con otros, como pasa en una radiografía.
+- [Angiotomografía](https://samuelalexsanche.github.io/psh-imagenologia/estudios/angiotomografia.html): La angiotomografía es una tomografía con contraste, tomada en el momento exacto en que ese contraste llena tus arterias o tus venas. El resultado es un mapa en tres dimensiones de los vasos, sin necesidad de un cateterismo.
+- [Resonancia magnética de campo abierto](https://samuelalexsanche.github.io/psh-imagenologia/estudios/resonancia-magnetica.html): La resonancia magnética usa un imán y ondas de radio, no rayos X, para distinguir tejidos blandos: cerebro, músculos, ligamentos y discos de la columna. El equipo de campo abierto no te encierra en un tubo, así que se tolera mejor si te cuestan los espacios cerrados.
+- [Mastografía](https://samuelalexsanche.github.io/psh-imagenologia/estudios/mastografia.html): La mastografía es una radiografía de la mama. Puede mostrar bolitas y puntos de calcio muy pequeños, cuando todavía no hay molestias. Por eso se hace aunque te sientas bien.
+- [Ultrasonido de alta definición](https://samuelalexsanche.github.io/psh-imagenologia/estudios/ultrasonido.html): El ultrasonido es un estudio que forma imágenes con sonido. El transductor manda ondas que no puedes oír y escucha cómo rebotan. Con ese eco se dibuja la imagen en tiempo real. No usa radiación, por eso es el estudio de siempre en el embarazo.
+- [Densitometría](https://samuelalexsanche.github.io/psh-imagenologia/estudios/densitometria.html): La densitometría ósea es un estudio con muy poca radiación que mide cuánto mineral hay en tus huesos, casi siempre en la cadera y la columna baja. Sirve para detectar osteoporosis, que no duele ni avisa hasta la primera fractura.
+- [Laboratorio clínico](https://samuelalexsanche.github.io/psh-imagenologia/estudios/laboratorio.html): Los análisis de sangre y orina miden cómo trabajan tus riñones, tu hígado, tus defensas y tu metabolismo. Muchas veces acompañan a un estudio de imagen: uno muestra la forma y el otro el funcionamiento.
+
+## Preguntas frecuentes
+
+### ¿Necesito orden médica?
+
+Tráela siempre que la tengas: dice qué zona estudiar y si lleva contraste. Si no la tienes, escríbenos y te decimos en qué estudios es indispensable.
+
+### ¿Cómo sé cuánto cuesta mi estudio?
+
+Envía una foto de tu orden por WhatsApp. El precio depende de la zona, de si lleva contraste y de cuántas partes se estudian.
+
+### ¿Qué estudios hacen?
+
+Rayos X, tomografía axial multicorte, angiotomografía, resonancia magnética de campo abierto, mastografía, ultrasonido de alta definición, densitometría ósea y laboratorio clínico, todo en la misma dirección.
+
+### ¿Cuál es el horario?
+
+Lunes a viernes, 7:30 a 20:00; sábado, 8:00 a 14:00; domingo, cerrado. Escríbenos antes de venir para confirmar tu cita.
+
+### ¿Dónde están?
+
+En Diagonal Golfo de Cortés 4114, Local 3, colonia Monraz, en Guadalajara, Jalisco.
+
+### ¿Qué diferencia hay entre tomografía, resonancia y ultrasonido?
+
+La tomografía usa rayos X y es rápida. La resonancia usa un imán y distingue mejor los tejidos blandos. El ultrasonido usa sonido y muestra movimiento en tiempo real. Tu médico elige según lo que necesita ver.
+
+### Me da claustrofobia. ¿Puedo hacerme una resonancia?
+
+La resonancia que ofrecemos es de campo abierto: no hay túnel y los lados quedan libres. Avísanos al agendar para darte tiempo.
+
+### Estoy embarazada. ¿Qué estudios puedo hacerme?
+
+El ultrasonido es el de uso habitual. Los que llevan rayos X se evitan salvo que tu médico los considere necesarios. Avísanos siempre antes de cualquier estudio.
+
+### ¿Puedo facturar?
+
+Escribe a facturaspsh@outlook.com con tus datos fiscales y tu comprobante de pago.
+
+### ¿El personal me puede decir qué salió en mi estudio?
+
+El resultado lo interpreta un especialista y te lo explica tu médico, que conoce tu historia. Así evitas una conclusión a medias.
+
+## Más páginas
 
 - [Imagenología y laboratorio en Guadalajara | PS&H](https://samuelalexsanche.github.io/psh-imagenologia/): Rayos X, tomografía, resonancia de campo abierto, mastografía, ultrasonido, densitometría y laboratorio clínico en Monraz, Guadalajara. Agenda por WhatsApp.
 - [Estudios de imagen y laboratorio | PS&H Guadalajara](https://samuelalexsanche.github.io/psh-imagenologia/estudios/): Los ocho servicios de PS&H en Guadalajara: rayos X, tomografía, angiotomografía, resonancia abierta, mastografía, ultrasonido, densitometría y laboratorio.
-- [Rayos X en Guadalajara | PS&H](https://samuelalexsanche.github.io/psh-imagenologia/estudios/rayos-x.html): Radiografías en Monraz, Guadalajara. Para qué sirven, cómo es el estudio y qué hacer antes de venir. Agenda por WhatsApp con PS&H.
-- [Tomografía multicorte en Guadalajara | PS&H](https://samuelalexsanche.github.io/psh-imagenologia/estudios/tomografia.html): Tomografía axial multicorte en Guadalajara: qué muestra, cuándo lleva contraste, cómo prepararte y cómo agendar por WhatsApp con PS&H.
-- [Angiotomografía en Guadalajara | PS&H](https://samuelalexsanche.github.io/psh-imagenologia/estudios/angiotomografia.html): Angiotomografía en Guadalajara para ver arterias y venas en 3D. Conoce para qué sirve, la preparación con contraste y agenda con PS&H.
-- [Resonancia de campo abierto en Guadalajara | PS&H](https://samuelalexsanche.github.io/psh-imagenologia/estudios/resonancia-magnetica.html): Resonancia magnética de campo abierto en Guadalajara, sin túnel cerrado. Ideal si te da claustrofobia. Preparación y citas con PS&H.
-- [Mastografía en Guadalajara | PS&H](https://samuelalexsanche.github.io/psh-imagenologia/estudios/mastografia.html): Mastografía en Guadalajara: a qué edad hacerla, cómo prepararte y qué esperar el día del estudio. Agenda por WhatsApp con PS&H.
-- [Ultrasonido en Guadalajara | PS&H](https://samuelalexsanche.github.io/psh-imagenologia/estudios/ultrasonido.html): Ultrasonido de alta definición en Guadalajara: abdominal, pélvico, de embarazo y más. Preparación para cada tipo y citas con PS&H.
-- [Densitometría ósea en Guadalajara | PS&H](https://samuelalexsanche.github.io/psh-imagenologia/estudios/densitometria.html): Densitometría ósea en Guadalajara para detectar osteoporosis. Quién la necesita, cómo prepararte y cómo agendar con PS&H.
-- [Laboratorio clínico en Guadalajara | PS&H](https://samuelalexsanche.github.io/psh-imagenologia/estudios/laboratorio.html): Laboratorio clínico en Monraz, Guadalajara. Cómo prepararte para tus análisis de sangre y orina y cómo cotizar tu orden con PS&H.
 - [Cómo prepararte para tu estudio | PS&H Guadalajara](https://samuelalexsanche.github.io/psh-imagenologia/preparacion.html): Ayuno, vejiga llena, ropa sin metal: la preparación de cada estudio de imagen y laboratorio en PS&H Guadalajara, en una lista que puedes enviar.
 - [Preguntas frecuentes | PS&H Imagenología Laboratorio](https://samuelalexsanche.github.io/psh-imagenologia/preguntas.html): Orden médica, precios, claustrofobia, embarazo, facturación y diferencias entre estudios. Respuestas claras de PS&H Imagenología Laboratorio en Guadalajara.
 - [Nosotros | PS&H Imagenología Laboratorio, Guadalajara](https://samuelalexsanche.github.io/psh-imagenologia/nosotros.html): PS&H Imagenología Laboratorio reúne estudios de imagen y análisis clínicos en la colonia Monraz de Guadalajara. Especialistas en el diagnóstico.
-- [Contacto y citas | PS&H Imagenología Laboratorio](https://samuelalexsanche.github.io/psh-imagenologia/contacto.html): Agenda tu estudio en PS&H: WhatsApp 33 1822 7560, teléfono 33 1814 1094. Estamos en Diagonal Golfo de Cortés 4114, Monraz, Guadalajara.
+- [Contacto y citas en Guadalajara | PS&H Imagenología](https://samuelalexsanche.github.io/psh-imagenologia/contacto.html): Agenda tu estudio en PS&H: WhatsApp 33 1822 7560, teléfono 33 1814 1094. Estamos en Diagonal Golfo de Cortés 4114, Monraz, Guadalajara.
