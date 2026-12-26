@@ -1,0 +1,7 @@
+_build/modelo/
+__pycache__/
+.claude/
+HANDOFF*.md
+estrategia.md
+investigacion.md
+lighthouse*.json

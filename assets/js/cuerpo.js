@@ -1,0 +1,125 @@
+// Motor del cuerpo por capas. WebGL2 puro, sin librerías.
+// Capas: 0 piel, 1 hueso, 2 arterias, 3 venas, 4 tejido. "A" es lo que se ve bajo el haz y "B" sobre el haz.
+const VS = `#version 300 es
+layout(location=0) in vec3 p; layout(location=1) in float l; layout(location=2) in vec4 n;
+uniform mat4 VP; uniform mat3 R; uniform float cut, foco; uniform vec3 mira; uniform float ox;
+out vec3 N, V, P; out float S; flat out int L;
+void main(){
+  P = p * 0.81917; L = int(l + .5); // int16 normalizado -> unidades del modelo
+  vec3 q = P;
+  q.y *= 1. + .20 * cut;
+  float s = (P.y - foco) * 26.;
+  q.z += cut * .13 * exp(-s * s);
+  vec3 w = R * (q - vec3(0., mira.y * (1. + .20 * cut), 0.)); w.x -= mira.x;
+  N = R * n.xyz; S = n.w; V = vec3(0., 0., mira.z) - w;
+  gl_Position = VP * vec4(w, 1.); gl_Position.x += ox * gl_Position.w;
+}`;
+const FS = `#version 300 es
+precision highp float;
+in vec3 N, V, P; in float S; flat in int L;
+uniform float A[5], B[5]; uniform float plano, cut, dens, t, pase, pulso; uniform vec3 lente;
+out vec4 o;
+float h(vec3 p){ return fract(sin(dot(floor(p), vec3(12.9898,78.233,37.719))) * 43758.5453); }
+void main(){
+  float k = lente.z > 0. ? 1. - smoothstep(lente.z - 2., lente.z, distance(gl_FragCoord.xy, lente.xy)) : step(plano, P.y);
+  float a = mix(A[L], B[L], k);
+  if (cut > .01 && fract(P.y * 34.) > 1. - .52 * cut) discard;
+  a *= smoothstep(-.58, -.40, P.y);
+  vec3 n = normalize(N), v = normalize(V); float d = abs(dot(n, v));
+  if (pase < .5) { if (L == 0 || a < .6) discard; o = vec4(0.); return; }
+  if (a < .004) discard;
+  float rim = pow(1. - d, 2.1);
+  float luz = .5 + .5 * dot(n, normalize(vec3(-.45, .65, .7)));
+  float haz = lente.z > 0. ? 0. : exp(-abs(P.y - plano) * 95.);
+  vec3 c; float al;
+  if (L == 0) {
+    c = mix(vec3(.25,.72,1.), vec3(.86,.97,1.), rim) * (rim * 1.05 + .05 + haz * .5);
+    o = vec4(c * a, rim * .10 * a); return;
+  }
+  if (L == 1) {
+    c = mix(vec3(.10,.36,.60), vec3(.97,.985,1.), smoothstep(.12, .92, luz)) + rim * vec3(.05,.16,.24);
+    if (dens > 0.) { // mapa de densidad: columna baja y cadera
+      float z = smoothstep(.20,.05,abs(P.x)-.02) * smoothstep(-.01,-.05,P.y);
+      float m = .5 + .5 * sin(P.y * 58. + sin(P.x * 40.) * 1.4) * .7 + .15 * (h(P * 260.) - .5);
+      vec3 q = m < .5 ? mix(vec3(.93,.16,.27), vec3(1.,.82,.22), m * 2.) : mix(vec3(1.,.82,.22), vec3(.10,.80,.78), m * 2. - 1.);
+      c = mix(c, q * (.35 + .8 * luz), dens * z);
+    }
+  } else if (L == 2) {
+    float w = pow(.5 + .5 * sin(length(P - vec3(.01,.09,.03)) * 26. - t * 5.2), 10.) * pulso;
+    c = mix(vec3(.48,.02,.13), vec3(1.,.26,.32), luz) + w * vec3(.75,.35,.25) + rim * .18;
+  } else if (L == 3) c = mix(vec3(.05,.16,.62), vec3(.36,.66,1.), luz) + rim * .2;
+  else {
+    c = mix(vec3(.13,.30,.52), vec3(.80,.90,.97), smoothstep(.2,.95,luz)) + rim * vec3(.1,.2,.28);
+    if (P.y > .33) c = mix(c, vec3(1.,.80,.74) * (.30 + .8 * luz), .7);
+    else if (P.y > -.052 && P.z > -.09 && P.y < .24) c = mix(c, vec3(1.,.55,.56) * (.32 + .75 * luz), .55);
+  }
+  c *= mix(vec3(.16,.34,.52), vec3(1.), smoothstep(.0,.85,S));
+  c += haz * vec3(.75,.95,1.);
+  al = mix(a * (rim * .9 + .12), a, smoothstep(.25, .75, a));
+  o = vec4(c * al, al);
+}`;
+const persp = (f, asp, n, l) => { const s = 1 / Math.tan(f / 2); return [s / asp, 0, 0, 0, 0, s, 0, 0, 0, 0, (l + n) / (n - l), -1, 0, 0, 2 * l * n / (n - l), 0]; };
+export const FOV = .46;
+
+export async function crearCuerpo(lienzo, inicial, { movil = false, quieto = false, base = '' } = {}) {
+  const gl = lienzo.getContext('webgl2', { antialias: true, alpha: true, premultipliedAlpha: true, preserveDrawingBuffer: false, powerPreference: 'high-performance' });
+  if (!gl) return null;
+  const r = await fetch(`${base}assets/3d/cuerpo${movil ? '-m' : ''}.bin`); if (!r.ok) return null;
+  const buf = await r.arrayBuffer();
+  const cab = new Uint32Array(buf, 0, 12), nv = cab[0], ni = cab[1], tramos = [0, 1, 2, 3, 4].map(i => [cab[2 + i * 2], cab[3 + i * 2]]);
+  const pg = gl.createProgram();
+  for (const [t, s] of [[gl.VERTEX_SHADER, VS], [gl.FRAGMENT_SHADER, FS]]) { const x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) { console.error(gl.getShaderInfoLog(x)); return null; } gl.attachShader(pg, x); }
+  gl.linkProgram(pg); gl.useProgram(pg);
+  gl.bindVertexArray(gl.createVertexArray());
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Uint8Array(buf, 48, nv * 12), gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.SHORT, true, 12, 0);
+  gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 1, gl.SHORT, false, 12, 6);
+  gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 4, gl.BYTE, true, 12, 8);
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint8Array(buf, 48 + nv * 12, ni * 4), gl.STATIC_DRAW);
+  const u = {}; for (const k of ['VP', 'R', 'cut', 'foco', 'mira', 'ox', 'A', 'B', 'plano', 'dens', 't', 'pase', 'lente', 'pulso']) u[k] = gl.getUniformLocation(pg, k);
+  gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.clearColor(0, 0, 0, 0);
+
+  const api = { e: { ...inicial }, giro: 0, vel: 0, listo: false, antes: null, planoPx: 0 };
+  let asp = 1, dpr = 1;
+  const medir = () => { const b = lienzo.getBoundingClientRect(); if (!b.width) return; dpr = Math.min(devicePixelRatio || 1, movil ? 1.5 : 1.75); lienzo.width = b.width * dpr; lienzo.height = b.height * dpr; asp = b.width / b.height; };
+  new ResizeObserver(() => { medir(); if (quieto) pintar(0); }).observe(lienzo); medir();
+  // arrastre con inercia: solo horizontal, para no robar el scroll en el teléfono
+  let x0 = null;
+  lienzo.addEventListener('pointerdown', ev => { if (api.sinArrastre) return; x0 = ev.clientX; lienzo.setPointerCapture(ev.pointerId); });
+  lienzo.addEventListener('pointermove', ev => { if (x0 === null) return; api.vel = (ev.clientX - x0) * .007; api.giro += api.vel; x0 = ev.clientX; if (quieto) pintar(0); });
+  for (const f of ['pointerup', 'pointercancel']) lienzo.addEventListener(f, () => { x0 = null; });
+
+  function pintar(ms) {
+    const t = ms / 1000, e = api.e;
+    if (api.antes) api.antes(t, api);
+    if (x0 === null) { api.giro += api.vel; api.vel *= .94; if (!api.retener) api.giro *= .985; }
+    const ry = (e.ry || 0) + api.giro + (quieto ? 0 : Math.sin(t * .45) * (e.vaiven ?? .22)), rx = e.rx || 0;
+    const cy = Math.cos(ry), sy = Math.sin(ry), cx = Math.cos(rx), sx = Math.sin(rx);
+    const R = [cy, sx * sy, -cx * sy, 0, cx, sx, sy, -sx * cy, cx * cy];
+    const D = e.d || 2.8, M = persp(FOV, asp, .1, 10);
+    // VP = proyección * traslación(0,0,-D)
+    M[12] = M[8] * -D; M[13] = M[9] * -D; M[14] = M[10] * -D + M[14]; M[15] = -M[11] * D;
+    gl.viewport(0, 0, lienzo.width, lienzo.height); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    gl.uniformMatrix4fv(u.VP, false, M); gl.uniformMatrix3fv(u.R, false, R);
+    const cut = e.cut || 0, fy = e.fy || 0, pl = e.plano ?? -2;
+    gl.uniform1f(u.cut, cut); gl.uniform1f(u.foco, e.foco ?? 9); gl.uniform3f(u.mira, e.fx || 0, fy, D); gl.uniform1f(u.ox, e.ox || 0);
+    gl.uniform1fv(u.A, e.A); gl.uniform1fv(u.B, e.B || e.A); gl.uniform1f(u.plano, pl); gl.uniform1f(u.dens, e.dens || 0); gl.uniform1f(u.t, t); gl.uniform1f(u.pulso, quieto ? 0 : e.pulso ?? 1);
+    const L = e.lente; gl.uniform3f(u.lente, L ? L[0] * dpr : 0, L ? lienzo.height - L[1] * dpr : 0, L ? L[2] * dpr : 0);
+    const capa = i => gl.drawElements(gl.TRIANGLES, tramos[i][1], gl.UNSIGNED_INT, tramos[i][0] * 4);
+    const usa = i => e.A[i] > .003 || (e.B && e.B[i] > .003);
+    gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.depthMask(true); gl.colorMask(false, false, false, false); gl.uniform1f(u.pase, 0);
+    for (let i = 1; i < 5; i++) if (usa(i)) capa(i);
+    gl.colorMask(true, true, true, true); gl.depthMask(false); gl.uniform1f(u.pase, 1);
+    for (const i of [4, 3, 2, 1]) if (usa(i)) capa(i);
+    gl.disable(gl.DEPTH_TEST); if (usa(0)) capa(0);
+    const f = 1 / Math.tan(FOV / 2); api.planoPx = (.5 - .5 * f * (pl - fy) * (1 + .2 * cut) * cx / D) * lienzo.height / dpr;
+    if (api.despues) api.despues(api);
+    if (!api.listo) { api.listo = true; lienzo.classList.add('listo'); }
+  }
+  api.pintar = pintar;
+  let vis = false, id = 0; const ciclo = ms => { pintar(ms); id = vis && !document.hidden ? requestAnimationFrame(ciclo) : 0; };
+  const arranca = () => { if (vis && !id && !document.hidden) id = requestAnimationFrame(ciclo); };
+  new IntersectionObserver(([x]) => { vis = x.isIntersecting; arranca(); }).observe(lienzo);
+  document.addEventListener('visibilitychange', arranca);
+  return api;
+}

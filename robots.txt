@@ -1,0 +1,3 @@
+# Vista previa: no indexar hasta que el cliente apruebe
+User-agent: *
+Disallow: /
