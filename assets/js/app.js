@@ -16,39 +16,32 @@ const ahora = new Date(new Date().toLocaleString('en-US', { timeZone: 'America/M
 $$('[data-horario]').forEach(h => { for (const f of h.children) { const [a, b] = f.dataset.dias.split('-').map(Number); if (dia < a || dia > (b ?? a)) continue; f.classList.add('hoy'); const p = h.parentElement.querySelector('[data-estado]'), { abre, cierra } = f.dataset; p.hidden = false;
   p.textContent = !abre ? 'Hoy está cerrado. Déjanos tu mensaje.' : hm < min(abre) ? `Hoy abre a las ${abre.replace(/^0/, '')}` : hm < min(cierra) ? `Abierto ahora, hasta las ${cierra}` : 'Ya cerró por hoy. Déjanos tu mensaje.'; } });
 
-/* cuerpo 3D: [piel, hueso, arterias, venas, tejido] */
+/* cuerpo 3D: [piel, hueso, arterias, venas, tejido]. rayo = hueso translúcido, anillo = tomógrafo */
 const V = {
-  piel: { A: [1, 0, 0, 0, 0], d: 2.85, fy: -.02, ry: -.35 }, hueso: { A: [.42, 1, 0, 0, 0], d: 2.5, fy: .06, ry: .30 },
-  cortes: { A: [.95, 1, .9, .9, .95], d: 3.05, fy: -.02, ry: -.62, rx: .34, cut: 1 }, vasos: { A: [.5, .10, 1, 1, 0], d: 2.0, fy: .12, ry: .25 },
-  tejido: { A: [.55, .05, 0, 0, 1], d: 2.05, fy: .16, ry: -.45 }, densidad: { A: [.30, 1, 0, 0, 0], d: 1.75, fy: -.19, ry: .35, dens: 1 } };
-const encuadre = e => { const m = movil(); return { ...e, ox: m ? 0 : .42, fy: (e.fy || 0) - (m ? .19 * e.d / 2.85 : 0), d: e.d * (m ? 1.16 : 1) }; };
-function sigueHaz(api, haz, ver) { if (!haz) return; haz.style.transform = `translateY(${api.planoPx.toFixed(1)}px)`; haz.style.opacity = ver(); }
+  inicio: { A: [.95, 0, 0, 0, 0], B: [.60, .5, 1, 1, 0], d: 2.35, fy: .06, ry: -.28, rx: .13, anillo: 1 }, hueso: { A: [.42, 1, 0, 0, 0], d: 2.3, fy: .08, ry: .30 },
+  cortes: { A: [.95, .45, 1, 0, .8], d: 3.0, fy: -.02, ry: -.55, rx: .30, cut: 1, anillo: 1 }, vasos: { A: [.5, .22, 1, 1, 0], d: 1.95, fy: .12, ry: .25 },
+  tejido: { A: [.55, .12, 0, 0, 1], d: 2.0, fy: .16, ry: -.45 }, densidad: { A: [.35, 1, 0, 0, 0], d: 1.75, fy: -.17, ry: .35, dens: 1 } };
+const encuadre = e => { const m = movil(); if (m && e === V.inicio) return { rayo: 1, ...e, ox: 0, d: 3.25, fy: -.15 }; return { rayo: 1, ...e, ox: m ? 0 : .42, fy: (e.fy || 0) - (m ? .19 * e.d / 2.85 : 0), d: e.d * (m ? 1.16 : Math.max(1, 1.72 * (innerHeight - cab.offsetHeight) / innerWidth)) }; };
 
-async function viaje(c) {
-  const sec = $('[data-viaje]'), pasos = $$('.paso', sec), bot = $$('.capas button', sec), haz = $('.haz', sec); let act = -1;
-  const O = [V.piel, V.hueso, V.cortes, V.vasos, V.tejido, V.densidad], X = [.42, 1, 1, .7, 0];
-  const lee = () => { const r = sec.getBoundingClientRect(); return lim(-(r.top - cab.offsetHeight) / (r.height - innerHeight)) * 5; };
-  const marca = p => { const i = Math.round(p); if (i === act) return; act = i; pasos.forEach((x, k) => x.classList.toggle('activo', k === i)); bot.forEach((b, k) => k === i ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current')); };
-  bot.forEach((b, i) => b.onclick = () => { const r = sec.getBoundingClientRect(); scrollTo({ top: scrollY + r.top - cab.offsetHeight + i / 5 * (r.height - innerHeight), behavior: quieto ? 'auto' : 'smooth' }); });
-  const obs = () => marca(lee()); addEventListener('scroll', obs, { passive: true }); obs();
-  const { crearCuerpo } = await traer('cuerpo'); let s = lee(), t0 = 0;
-  const api = await crearCuerpo(c, encuadre(V.piel), { movil: movil(), quieto, base }); if (!api) return;
+/* portada: cada botón pasa el anillo por el cuerpo y deja ver otra capa */
+async function explora(c) {
+  const sec = $('[data-explora]'), pasos = $$('.paso', sec), bot = $$('.capas button', sec), O = [V.inicio, V.hueso, V.cortes, V.vasos, V.tejido, V.densidad]; let de = 0, a = 0, k = 1, api, ult = 0;
+  const ve = i => { if (i === a) i = 0; de = a; a = i; k = quieto ? 1 : 0; pasos.forEach((x, n) => { x.classList.toggle('activo', n === i); x.inert = n !== i; }); bot.forEach((b, n) => b.setAttribute('aria-pressed', n + 1 === i)); if (quieto && api) api.pintar(4000); };
+  pasos.forEach((x, n) => { x.inert = n > 0; }); bot.forEach((b, n) => b.onclick = () => { ve(n + 1); if (movil()) b.parentElement.scrollTo({ left: b.offsetLeft - 20, behavior: quieto ? 'auto' : 'smooth' }); });
+  const { crearCuerpo } = await traer('cuerpo'); api = await crearCuerpo(c, encuadre(V.inicio), { movil: movil(), quieto, base }); if (!api) return;
   api.antes = t => {
-    t0 ||= t; const m = lee(); s = quieto ? m : s + (m - s) * .14;
-    const i = Math.min(4, Math.floor(s)), f = s - i; let k = sua(lim((f - .18) / .64));
-    const a = encuadre(O[i]), b = encuadre(O[i + 1]), e = api.e;
-    // en la portada el haz baja solo hasta el pecho y se queda respirando ahí
-    let pl = mez(.66, -.60, k); if (i === 0) { const ent = quieto ? 1 : sua(lim((t - t0 - .5) / 2.2)), hero = mez(.66, .0, ent) + (quieto ? 0 : Math.sin(t * .7) * .05 * ent); pl = mez(hero, -.60, k); }
-    for (const q of ['d', 'fy', 'ox', 'ry', 'rx', 'cut', 'dens']) e[q] = mez(a[q] || 0, b[q] || 0, k);
-    e.A = i === 0 ? [1, 0, 0, 0, 0] : a.A; e.B = i === 0 ? [mez(.62, .42, k), 1, mez(1, 0, k), mez(1, 0, k), 0] : b.A; e.plano = pl;
-    if (i > 0 && k <= 0) e.plano = 2; api.k = i === 0 ? 1 - lim((k - .9) * 10) : Math.sin(Math.PI * k);
+    const dt = Math.min(.05, t - (ult || t)); ult = t; if (k < 1) k = Math.min(1, k + dt / 1.7);
+    const x = encuadre(O[de]), y = encuadre(O[a]), e = api.e, q = sua(k), va = quieto ? -.04 : a === 0 ? -.07 + Math.sin(t * .55) * (movil() ? .13 : .19) : a === 2 ? .06 + Math.sin(t * .6) * .42 : .7;
+    for (const w of ['d', 'fy', 'ox', 'ry', 'rx', 'cut', 'dens']) e[w] = mez(x[w] || 0, y[w] || 0, q);
+    if (k < 1) { const v = de === 0 ? V.inicio.B : x.A, z = de === 0 ? lim(k * 4) : 1; e.A = v.map((n, m) => mez(x.A[m], n, z)); e.B = y.B || y.A; e.plano = mez(.70, a === 0 || a === 2 ? va : -.64, q); e.anillo = a === 0 || a === 2 ? 1 : lim((1 - k) * 5); e.foco = 9;
+      if (a === 0) e.A = k > .7 ? e.A.map((n, m) => mez(n, y.A[m], (k - .7) / .3)) : e.A;
+    } else { e.A = y.A; e.B = y.B || y.A; e.plano = va; e.anillo = y.anillo || 0;  if (!e.anillo) e.plano = 2; }
   };
-  api.despues = () => sigueHaz(api, haz, () => lim(api.k * 1.6));
-  if (quieto) { addEventListener('scroll', () => api.pintar(4000), { passive: true }); }
+  if (quieto) api.pintar(4000);
 }
 async function modelo(c, modo) {
-  const { crearCuerpo } = await traer('cuerpo'), sec = c.parentElement, haz = $('.haz', sec);
-  const ini = { 'rayos-x': { ...V.piel, B: [.30, 1, 0, 0, 0], d: 2.3, fy: .10, ry: 0, vaiven: .12 }, tomografia: { ...V.cortes }, angiotomografia: { ...V.vasos }, 'resonancia-magnetica': { ...V.tejido }, densitometria: { ...V.densidad, d: 1.9 }, nosotros: { A: [.6, 0, 0, 0, 1], B: [.5, 1, 1, .8, 0], d: 2.5, fy: .06, ry: .3 } }[modo];
+  const { crearCuerpo } = await traer('cuerpo'), sec = c.parentElement;
+  const ini = { 'rayos-x': { A: [1, 0, 0, 0, 0], B: [.30, 1, 0, 0, 0], d: 2.3, fy: .10, ry: 0, vaiven: .12 }, tomografia: { ...V.cortes }, angiotomografia: { ...V.vasos }, 'resonancia-magnetica': { ...V.tejido }, densitometria: { ...V.densidad, d: 1.9 }, nosotros: { anillo: 1, rx: .13, A: [.95, 0, 0, 0, 0], B: [.55, .3, .8, .8, .8], d: 2.5, fy: .06, ry: .3 } }[modo];
   const api = await crearCuerpo(c, encuadre(ini), { movil: movil(), quieto, base }); if (!api) return;
   if (modo === 'rayos-x') {
     api.sinArrastre = true; const b = () => c.getBoundingClientRect(); let p = null, x = b().width * (movil() ? .5 : .71), y = b().height * (movil() ? .3 : .42);
@@ -61,16 +54,15 @@ async function modelo(c, modo) {
     let auto = !quieto, dir = 1, u = 0; r.addEventListener('pointerdown', () => { auto = false; }); r.addEventListener('keydown', () => { auto = false; });
     if (auto) { const g = ms => { if (!auto) return; if (ms - u > 130) { u = ms; const q = sc.getBoundingClientRect(); if (q.top < innerHeight && q.bottom > 0) { let n = +r.value + dir; if (n > 40 || n < 2) dir = -dir; r.value = n; pon(); } } requestAnimationFrame(g); }; requestAnimationFrame(g); }
     let z = 0; api.antes = t => { const m = auto && scrollY < innerHeight * .6 ? .08 + Math.sin(t * .5) * .40 : y; z += (m - z) * .1; api.e.foco = z; api.e.plano = z; api.e.B = api.e.A; };
-    api.despues = () => sigueHaz(api, haz, () => .9);
   } else if (modo === 'angiotomografia') {
     const bs = $$('[data-vasos] button'), M = { todo: [1, 1], art: [1, .0], ven: [.0, 1] }; let m = M.todo;
     bs.forEach(b => b.onclick = () => { bs.forEach(x => x.setAttribute('aria-pressed', x === b)); m = M[b.dataset.v]; c.scrollIntoView({ behavior: quieto ? 'auto' : 'smooth', block: 'end' }); if (quieto) { api.e.A = [.5, .1, ...m, 0]; api.pintar(4000); } });
     api.antes = () => { const A = api.e.A.slice(); A[2] += (m[0] - A[2]) * .07; A[3] += (m[1] - A[3]) * .07; api.e.A = A; };
-  } else if (modo === 'nosotros') { api.antes = t => { api.e.plano = quieto ? .05 : .05 + Math.sin(t * .4) * .42; }; api.despues = () => sigueHaz(api, haz, () => .9); }
+  } else if (modo === 'nosotros') { api.antes = t => { api.e.plano = quieto ? .05 : .05 + Math.sin(t * .4) * .42; }; }
   if (quieto) api.pintar(4000);
 }
 const cerca = (el, f) => { const o = new IntersectionObserver(([x]) => { if (x.isIntersecting) { o.disconnect(); f(); } }, { rootMargin: '500px' }); o.observe(el); };
-$$('[data-cuerpo]').forEach(c => c.dataset.cuerpo === 'viaje' ? viaje(c) : modelo(c, c.dataset.cuerpo));
+$$('[data-cuerpo]').forEach(c => c.dataset.cuerpo === 'explora' ? explora(c) : modelo(c, c.dataset.cuerpo));
 $$('[data-efecto]').forEach(c => cerca(c, async () => { const F = await traer('efectos'), k = c.dataset.efecto, api = F[k](c, quieto);
   if (k === 'hueso' && api) { const s = c.parentElement, r = $('input', s), o = $('output', s), p = () => { const x = r.value / 100; api(x); o.textContent = x > .66 ? 'hueso firme' : x > .33 ? 'osteopenia' : 'osteoporosis'; r.setAttribute('aria-valuetext', o.textContent); }; r.oninput = p; p(); } }));
 
@@ -82,6 +74,10 @@ $$('[data-lupa]').forEach(l => { const im = $('img', l), le = $('.lente', l), Z 
   const va = () => { le.style.backgroundImage = `url("${im.currentSrc}")`; [x, y] = reposo(0); pinta(); const f = ms => { const p = m || reposo(ms / 1000), k = m ? .25 : .04; x += (p[0] - x) * k; y += (p[1] - y) * k; pinta(); if (vis) requestAnimationFrame(f); }; if (!quieto) new IntersectionObserver(([q]) => { const antes = vis; vis = q.isIntersecting; if (vis && !antes) requestAnimationFrame(f); }).observe(l); };
   im.complete && im.naturalWidth ? va() : im.addEventListener('load', va, { once: true });
   const mv = e => { const r = l.getBoundingClientRect(); m = [e.clientX - r.left, e.clientY - r.top]; if (quieto) { [x, y] = m; pinta(); } }; l.parentElement.addEventListener('pointermove', mv); l.parentElement.addEventListener('pointerleave', () => { m = null; }); });
+
+/* cada foto tiene su efecto: una vuelta en orden al llegar, y después al pasar el cursor */
+if (!quieto) $$('.fotos').forEach(g => { let corre = 0; new IntersectionObserver(([x]) => { if (!x.isIntersecting || corre) return; corre = 1; const L = $$('.tarj', g).filter(a => a.offsetParent); let i = 0; const da = () => { L[i - 1]?.classList.remove('vivo'); if (i < L.length) { L[i++].classList.add('vivo'); setTimeout(da, 1500); } }; da(); }, { threshold: .2 }).observe(g); });
+$$('[data-ve]').forEach(g => new IntersectionObserver(([x], o) => { if (x.isIntersecting) { g.classList.add('ve'); o.disconnect(); } }, { threshold: .35 }).observe(g));
 
 /* tubos */
 $$('[data-tubos]').forEach(s => { const T = $$('[role=tab]', s), P = $$('[role=tabpanel]', s), ve = i => { T.forEach((b, k) => { b.setAttribute('aria-selected', k === i); b.tabIndex = k === i ? 0 : -1; P[k].hidden = k !== i; }); }; T.forEach((b, i) => { b.onclick = () => ve(i); b.onkeydown = e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { const n = (i + d + T.length) % T.length; ve(n); T[n].focus(); } }; }); });
