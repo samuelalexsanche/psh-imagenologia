@@ -1,5 +1,14 @@
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
-const base = document.body.dataset.base, v = document.body.dataset.v, quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const base = document.body.dataset.base, v = document.body.dataset.v, pideCalma = matchMedia('(prefers-reduced-motion: reduce)').matches;
+/* si el teléfono pide menos movimiento se respeta, pero la persona puede activar las animaciones aquí */
+let activadas = false; try { activadas = localStorage.getItem('animaciones') === '1'; } catch {}
+const quieto = pideCalma && !activadas;
+if (pideCalma) {
+  if (activadas) for (const h of document.styleSheets) { try { for (const r of h.cssRules) if (r.media && /reduced-motion/.test(r.media.mediaText)) r.media.mediaText = /no-preference/.test(r.media.mediaText) ? 'all' : 'not all'; } catch {} }
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'anima'; b.textContent = activadas ? 'Quitar animaciones' : 'Activar animaciones';
+  b.onclick = () => { try { activadas ? localStorage.removeItem('animaciones') : localStorage.setItem('animaciones', '1'); location.reload(); } catch { b.textContent = 'Tu navegador no lo permite'; } };
+  ((!activadas && document.querySelector('.escena,.heroe')) || document.querySelector('.pie-f')).append(b);
+}
 const movil = () => innerWidth <= 820, lim = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), mez = (a, b, t) => a + (b - a) * t, sua = t => t * t * (3 - 2 * t);
 const traer = m => import(`./${m}.js?v=${v}`);
 
@@ -76,7 +85,10 @@ $$('[data-lupa]').forEach(l => { const im = $('img', l), le = $('.lente', l), Z 
   const mv = e => { const r = l.getBoundingClientRect(); m = [e.clientX - r.left, e.clientY - r.top]; if (quieto) { [x, y] = m; pinta(); } }; l.parentElement.addEventListener('pointermove', mv); l.parentElement.addEventListener('pointerleave', () => { m = null; }); });
 
 /* cada foto tiene su efecto: una vuelta en orden al llegar, y después al pasar el cursor */
-if (!quieto) $$('.fotos').forEach(g => { let corre = 0; new IntersectionObserver(([x]) => { if (!x.isIntersecting || corre) return; corre = 1; const L = $$('.tarj', g).filter(a => a.offsetParent); let i = 0; const da = () => { L[i - 1]?.classList.remove('vivo'); if (i < L.length) { L[i++].classList.add('vivo'); setTimeout(da, 1500); } }; da(); }, { threshold: .2 }).observe(g); });
+const tactil = movil() || !matchMedia('(hover:hover) and (pointer:fine)').matches;
+/* en pantallas táctiles no hay cursor: cada foto se anima al pasar por el centro, y otra vez si vuelves */
+if (!quieto && tactil) { const o = new IntersectionObserver(L => L.filter(x => x.isIntersecting).forEach((x, i) => { const a = x.target; if (a.classList.contains('vivo')) return; setTimeout(() => { a.classList.add('vivo'); setTimeout(() => a.classList.remove('vivo'), 1600); }, i * 380); }), { rootMargin: '-18% 0px -26% 0px', threshold: .35 }); $$('.fotos .tarj').forEach(a => o.observe(a)); }
+if (!quieto && !tactil) $$('.fotos').forEach(g => { let corre = 0; new IntersectionObserver(([x]) => { if (!x.isIntersecting || corre) return; corre = 1; const L = $$('.tarj', g).filter(a => a.offsetParent); let i = 0; const da = () => { L[i - 1]?.classList.remove('vivo'); if (i < L.length) { L[i++].classList.add('vivo'); setTimeout(da, 1500); } }; da(); }, { threshold: .2 }).observe(g); });
 $$('[data-ve]').forEach(g => new IntersectionObserver(([x], o) => { if (x.isIntersecting) { g.classList.add('ve'); o.disconnect(); } }, { threshold: .35 }).observe(g));
 
 /* tubos */
